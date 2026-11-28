@@ -9,8 +9,8 @@
   --accent-hover: #638cff;
   --changed-bg: rgba(79, 124, 255, 0.16);
   --changed-border: rgba(79, 124, 255, 0.45);
-  --warn-bg: rgba(245, 158, 11, 0.15);
-  --warn-border: rgba(245, 158, 11, 0.5);
+  --warn-bg: rgba(245, 158, 11, 0.16);
+  --warn-border: rgba(245, 158, 11, 0.65);
   --warn-text: #fbbf24;
 }
 
@@ -25,8 +25,8 @@
   --accent-hover: #2349c7;
   --changed-bg: rgba(47, 91, 234, 0.11);
   --changed-border: rgba(47, 91, 234, 0.35);
-  --warn-bg: rgba(217, 119, 6, 0.12);
-  --warn-border: rgba(217, 119, 6, 0.45);
+  --warn-bg: rgba(217, 119, 6, 0.14);
+  --warn-border: rgba(217, 119, 6, 0.55);
   --warn-text: #b45309;
 }
 
@@ -341,6 +341,27 @@ h1 {
   margin-bottom: 12px;
 }
 
+.changes-detail-box {
+  background: var(--changed-bg);
+  border: 1px solid var(--changed-border);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  font-size: 12.5px;
+  max-height: 150px;
+  overflow: auto;
+}
+
+.changes-detail-box ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.changes-detail-box li {
+  margin-bottom: 3px;
+}
+
 .issues-box {
   background: var(--warn-bg);
   border: 1px solid var(--warn-border);
@@ -399,7 +420,7 @@ h1 {
 
 .cell-warning {
   background: var(--warn-bg);
-  outline: 1px solid var(--warn-border);
+  outline: 2px solid var(--warn-border);
   color: var(--warn-text);
   font-weight: 600;
 }

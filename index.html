@@ -10,7 +10,7 @@
   <div class="app-shell">
     <header class="topbar">
       <div class="brand">
-        <span class="brand-badge">CSV v1.4</span>
+        <span class="brand-badge">CSV v1.9</span>
         <div>
           <h1 id="appTitle">Čistič produktových dat</h1>
           <p class="subtitle" id="appSubtitle">Rozpoznání typu tabulky, kontrola chyb, šablony a export</p>
@@ -40,7 +40,7 @@
           id="rawInput"
           class="data-textarea"
           rows="7"
-          placeholder="Vlož sem CSV data, přetáhni sem .csv soubor nebo klikni na 'Načíst ukázková data'..."
+          placeholder="Vlož sem CSV data (Cmd+V), přetáhni sem .csv soubor nebo klikni na 'Načíst ukázková data'..."
         ></textarea>
 
         <div class="detected-banner" id="detectedBanner">
@@ -168,6 +168,8 @@
         <div id="changeLog" class="changelog">
           Zatím nebyla provedena žádná úprava. Vlož data a klikni na <strong>Vyčistit a zkontrolovat</strong>.
         </div>
+
+        <div id="changesDetailBox" class="changes-detail-box hidden"></div>
 
         <div id="issuesBox" class="issues-box hidden"></div>
 

@@ -1,5 +1,5 @@
-const STORAGE_PRESETS_KEY = "csv_cleaner_presets_v1";
-const STORAGE_LANG_KEY = "csv_cleaner_lang_v1";
+const STORAGE_PRESETS_KEY = "gridclean_presets_v1";
+const STORAGE_LANG_KEY = "gridclean_lang_v1";
 
 const SAMPLE_CSV_CS = `sku,nazev,cena,sklad,kategorie
   abc-001  ,  BezdrÃ¡tovÃ¡ myÅ¡   , "1 299,00 Kč" , 15 , periferie
@@ -8,7 +8,7 @@ SKU_002, mechanicka klavesnice , "2450,5" , -2 , periferie
   ABC-001 ,  USB-C hub 7v1  , "0" , 32 , doplnky, extra_sloupec
 SKU_004 ,   HernÃ­ sluchÃ¡tka PRO  , "1.599,90" , 0 , audio`;
 
-const SAMPLE_CSV_EN = `sku,title,price,stock,category
+const SAMPLE_CSV_EN = `sku,title,price,qty,category
   abc-001  ,  Wireless Mouse   , "$1,299.00" , 15 , peripherals
 
 SKU_002, mechanical keyboard , "2450,5" , -2 , peripherals
@@ -17,15 +17,15 @@ SKU_004 ,   Gaming Headset PRO  , "1.599,90" , 0 , audio`;
 
 const I18N = {
   cs: {
-    pageTitle: "Čistič produktových dat — CSV Formatter",
-    appTitle: "Čistič produktových dat",
+    pageTitle: "GridClean — Čistič produktových dat",
+    appTitle: "GridClean",
     appSubtitle: "Rozpoznání typu tabulky, kontrola chyb, šablony a export",
     loadSample: "Načíst ukázková data",
     lightMode: "Světlý režim",
     darkMode: "Tmavý režim",
     inputHeading: "1. Vstupní data a pravidla",
     uploadLabel: "Nahrát .csv soubor",
-    rawPlaceholder: "Vlož sem CSV data, přetáhni sem .csv soubor nebo klikni na 'Načíst ukázková data'...",
+    rawPlaceholder: "Vlož sem CSV data (Cmd+V), přetáhni sem .csv soubor nebo klikni na 'Načíst ukázková data'...",
     detectedPrefix: "Rozpoznaný typ tabulky:",
     unrecognized: "Zatím nerozpoznáno",
     presetsHeading: "Vlastní šablony pravidel",
@@ -61,11 +61,25 @@ const I18N = {
     pasteFirst: "Nejprve vlož CSV data nebo načti ukázková data.",
     clearedMsg: "Vstup byl vymazán.",
     initialLog: "Zatím nebyla provedena žádná úprava. Vlož data a klikni na <strong>Vyčistit a zkontrolovat</strong>.",
-    issuesTitle: "Nalezené chyby a varování:",
-    warnColumnMismatch: "Řádek {row}: nesedí počet sloupců ({actual} místo {expected}).",
+    changesDetailTitle: "Přehled provedených úprav (co → na co):",
+    changeItemFormat: "Řádek {row} ({col}) [{reason}]: \"{from}\" → \"{to}\"",
+    reasonPrice: "cena",
+    reasonStock: "sklad",
+    reasonSku: "SKU",
+    reasonEan: "EAN",
+    reasonEmail: "e-mail",
+    reasonTextCase: "text",
+    reasonCleanup: "text/mezery/kódování",
+    invalidSkuPlaceholder: "[CHYBNÉ SKU]",
+    issuesTitle: "Nalezené chyby, opravy a varování:",
+    warnColumnMismatch: "Řádek {row}: nesedí počet sloupců ({actual} místo {expected}) — přebývající hodnoty vynechány.",
+    warnInvalidSku: "Řádek {row} ({col}): neplatné SKU \"{from}\" nahrazeno za {to}.",
     warnDuplicateCode: "Řádek {row} ({col}): duplicitní hodnota \"{val}\".",
-    warnZeroPrice: "Řádek {row} ({col}): nulová nebo chybějící cena.",
-    warnNegativeStock: "Řádek {row} ({col}): původně záporný sklad upraven na 0.",
+    warnZeroPrice: "Řádek {row} ({col}): nulová nebo chybějící cena (hodnota: \"{val}\").",
+    warnPriceChanged: "Řádek {row} ({col}): cena upravena z \"{from}\" na \"{to}\".",
+    warnNegativeStock: "Řádek {row} ({col}): záporný sklad upraven z \"{from}\" na \"{to}\".",
+    warnStockRounded: "Řádek {row} ({col}): desetinný sklad upraven z \"{from}\" na \"{to}\".",
+    warnNonNumericStock: "Řádek {row} ({col}): textová hodnota ve skladu \"{val}\" ponechána beze změny.",
     typeOrders: "Objednávky a kontakty",
     typeStock: "Sklad a dodavatelské zásoby",
     typeTexts: "Texty, popisky a marketing",
@@ -86,15 +100,15 @@ const I18N = {
       "Typ tabulky: <strong>{type}</strong> · Zpracováno <strong>{rows}</strong> řádků · Upraveno <strong>{cells}</strong> buněk · Smazáno prázdných řádků: <strong>{empty}</strong> · Varování: <strong>{warnings}</strong>"
   },
   en: {
-    pageTitle: "Product Data Cleaner — CSV Formatter",
-    appTitle: "Product Data Cleaner",
+    pageTitle: "GridClean — Product Data Cleaner",
+    appTitle: "GridClean",
     appSubtitle: "Table type detection, error checks, presets, and clean CSV export",
     loadSample: "Load sample data",
     lightMode: "Light mode",
     darkMode: "Dark mode",
     inputHeading: "1. Input data and rules",
     uploadLabel: "Upload .csv file",
-    rawPlaceholder: "Paste CSV data, drag & drop a .csv file here, or click 'Load sample data'...",
+    rawPlaceholder: "Paste CSV data (Cmd+V), drag & drop a .csv file here, or click 'Load sample data'...",
     detectedPrefix: "Detected table type:",
     unrecognized: "Not detected yet",
     presetsHeading: "Custom rule presets",
@@ -130,11 +144,25 @@ const I18N = {
     pasteFirst: "Paste CSV data first or load sample data.",
     clearedMsg: "Input cleared.",
     initialLog: "No changes made yet. Paste data and click <strong>Clean and check</strong>.",
-    issuesTitle: "Detected errors and warnings:",
-    warnColumnMismatch: "Row {row}: column count mismatch ({actual} instead of {expected}).",
+    changesDetailTitle: "Applied changes log (original → cleaned):",
+    changeItemFormat: "Row {row} ({col}) [{reason}]: \"{from}\" → \"{to}\"",
+    reasonPrice: "price",
+    reasonStock: "stock",
+    reasonSku: "SKU",
+    reasonEan: "EAN",
+    reasonEmail: "email",
+    reasonTextCase: "text",
+    reasonCleanup: "text/spaces/encoding",
+    invalidSkuPlaceholder: "[INVALID SKU]",
+    issuesTitle: "Detected errors, fixes, and warnings:",
+    warnColumnMismatch: "Row {row}: column count mismatch ({actual} instead of {expected}) — extra columns omitted.",
+    warnInvalidSku: "Row {row} ({col}): invalid SKU \"{from}\" replaced with {to}.",
     warnDuplicateCode: "Row {row} ({col}): duplicate value \"{val}\".",
-    warnZeroPrice: "Row {row} ({col}): zero or missing price.",
-    warnNegativeStock: "Row {row} ({col}): negative stock normalized to 0.",
+    warnZeroPrice: "Row {row} ({col}): zero or missing price (value: \"{val}\").",
+    warnPriceChanged: "Row {row} ({col}): price changed from \"{from}\" to \"{to}\".",
+    warnNegativeStock: "Row {row} ({col}): negative stock changed from \"{from}\" to \"{to}\".",
+    warnStockRounded: "Row {row} ({col}): fractional stock changed from \"{from}\" to \"{to}\".",
+    warnNonNumericStock: "Row {row} ({col}): non-numeric stock value \"{val}\" kept as-is.",
     typeOrders: "Orders and contacts",
     typeStock: "Inventory and supplier stock",
     typeTexts: "Descriptions, SEO and marketing",
@@ -169,6 +197,9 @@ const MOJIBAKE_MAP = [
   ["Å¾", "ž"], ["Å\u00bd", "Ž"]
 ];
 
+const STOCK_HEADER_REGEX = /\b(ks|pcs|pc|qty|units|unit)\b|kus|kusy|sklad|stock|zasob|zásob|quantity|on_hand|on-hand|in_stock|in-stock|available|pocet|počet|warehouse/i;
+const PRICE_HEADER_REGEX = /\b(cost|amount|msrp)\b|cena|price|castka|částka|dph|vat|unit_price|unit-price|retail_price|retail-price|sale_price|sale-price|price_with_vat|cena_s_dph/i;
+
 const els = {
   rawInput: document.getElementById("rawInput"),
   csvFileInput: document.getElementById("csvFileInput"),
@@ -186,6 +217,7 @@ const els = {
   downloadBtn: document.getElementById("downloadBtn"),
   previewTable: document.getElementById("previewTable"),
   changeLog: document.getElementById("changeLog"),
+  changesDetailBox: document.getElementById("changesDetailBox"),
   issuesBox: document.getElementById("issuesBox"),
   columnTags: document.getElementById("columnTags"),
   statRows: document.getElementById("statRows"),
@@ -209,6 +241,10 @@ let lastCleanedRows = [];
 let lastColumnTypes = [];
 let hasCleanedOnce = false;
 let uploadedBaseFileName = "";
+
+function stripBom(str) {
+  return String(str ?? "").replace(/^\uFEFF/, "");
+}
 
 function t(key, params = {}) {
   const dict = I18N[currentLang] || I18N.cs;
@@ -295,7 +331,7 @@ function fixMojibake(str) {
 }
 
 function detectDelimiter(text) {
-  const firstNonEmpty = text
+  const firstNonEmpty = stripBom(text)
     .split(/\r?\n/)
     .map((line) => line.trim())
     .find((line) => line.length > 0);
@@ -310,14 +346,15 @@ function detectDelimiter(text) {
 }
 
 function parseCSV(text, delimiter) {
+  const cleanText = stripBom(text);
   const rows = [];
   let row = [];
   let field = "";
   let inQuotes = false;
 
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    const next = text[i + 1];
+  for (let i = 0; i < cleanText.length; i++) {
+    const ch = cleanText[i];
+    const next = cleanText[i + 1];
 
     if (inQuotes) {
       if (ch === '"' && next === '"') {
@@ -328,7 +365,7 @@ function parseCSV(text, delimiter) {
       } else {
         field += ch;
       }
-    } else if (ch === '"') {
+    } else if (ch === '"' && field.trim().length === 0) {
       inQuotes = true;
     } else if (ch === delimiter) {
       row.push(field);
@@ -357,33 +394,42 @@ function parseCSV(text, delimiter) {
   return rows;
 }
 
+function splitRowByMixedSemicolon(row, delimiter) {
+  if (delimiter !== ",") return row;
+  const semicolonCount = row.reduce((acc, cell) => acc + (cell.match(/;/g) || []).length, 0);
+  if (semicolonCount < 2) return row;
+
+  const joined = row.join(",");
+  return parseCSV(joined, ";")[0] || row;
+}
+
 function detectTableType(headers) {
   const joined = headers.map((h) => h.toLowerCase()).join(" ");
 
-  if (/order|objednav|objednáv|email|e-mail|zakaznik|zákazník|datum|date/.test(joined)) {
+  if (/order|objednav|objednáv|email|e-mail|zakaznik|zákazník|datum|date|customer/.test(joined)) {
     return t("typeOrders");
   }
-  if (/sklad|stock|zasob|zásob|kus|qty|dodavatel|supplier|dostupnost/.test(joined)) {
+  if (STOCK_HEADER_REGEX.test(joined) || /dodavatel|supplier|dostupnost|warehouse|inventory/.test(joined)) {
     return t("typeStock");
   }
   if (/popis|description|seo|meta|utm|titulek|title|tag|štítek|stitek/.test(joined)) {
     return t("typeTexts");
   }
-  if (/cena|price|sku|kod|kód|ean|nazev|název|kategorie|category/.test(joined)) {
+  if (PRICE_HEADER_REGEX.test(joined) || /sku|kod|kód|ean|nazev|název|kategorie|category|product/.test(joined)) {
     return t("typeCatalog");
   }
   return t("typeGeneral");
 }
 
 function classifyColumn(headerName = "", sampleValues = []) {
-  const h = headerName.toLowerCase();
+  const h = stripBom(headerName).toLowerCase().replace(/[_-]+/g, " ").trim();
 
-  if (/cena|price|castka|částka|dph|vat/.test(h)) return "price";
-  if (/sklad|stock|zasob|zásob|kus|qty|pocet|počet/.test(h)) return "stock";
-  if (/ean|gtin|isbn/.test(h)) return "ean";
-  if (/sku|kod|kód/.test(h)) return "sku";
-  if (/email|e-mail|mail/.test(h)) return "email";
-  if (/nazev|název|title|popis|description|jmeno|jméno|name/.test(h)) return "text";
+  if (PRICE_HEADER_REGEX.test(h)) return "price";
+  if (STOCK_HEADER_REGEX.test(h)) return "stock";
+  if (/ean|gtin|isbn|upc|barcode/.test(h)) return "ean";
+  if (/sku|kod|kód|product code|item id|product id|part no|part number/.test(h)) return "sku";
+  if (/email|e mail|mail/.test(h)) return "email";
+  if (/nazev|název|product name|title|popis|description|jmeno|jméno|name|category|kategorie/.test(h)) return "text";
 
   const nonEmptySamples = sampleValues.map((v) => String(v).trim()).filter(Boolean);
   if (nonEmptySamples.some((v) => v.includes("@") && v.includes("."))) {
@@ -395,7 +441,7 @@ function classifyColumn(headerName = "", sampleValues = []) {
 
 function normalizePrice(value) {
   const cleaned = value
-    .replace(/kč|czk|eur|€|\$/gi, "")
+    .replace(/kč|czk|eur|€|\$|£|usd|gbp/gi, "")
     .replace(/\s+/g, "")
     .trim();
 
@@ -410,6 +456,8 @@ function normalizePrice(value) {
     }
   } else if (cleaned.includes(",")) {
     normalized = cleaned.replace(",", ".");
+  } else if (/^\d{1,3}(?:\.\d{3})+$/.test(cleaned)) {
+    normalized = cleaned.replace(/\./g, "");
   }
 
   const num = Number(normalized);
@@ -419,13 +467,31 @@ function normalizePrice(value) {
 
 function normalizeStock(value) {
   const cleaned = value.replace(/\s+/g, "").replace(",", ".");
+  if (!/^-?\d+(\.\d+)?$/.test(cleaned)) {
+    return {
+      value: value.trim(),
+      wasNegative: false,
+      wasFractional: false,
+      wasNonNumeric: value.trim() !== ""
+    };
+  }
   const num = Number(cleaned);
-  if (Number.isNaN(num)) return { value: value.trim(), wasNegative: false };
+  if (Number.isNaN(num)) {
+    return {
+      value: value.trim(),
+      wasNegative: false,
+      wasFractional: false,
+      wasNonNumeric: value.trim() !== ""
+    };
+  }
+  const wasNegative = num < 0;
   const rounded = Math.round(num);
-  const wasNegative = rounded < 0;
+  const wasFractional = !wasNegative && Math.abs(num - rounded) > 0;
   return {
     value: String(wasNegative ? 0 : rounded),
-    wasNegative
+    wasNegative,
+    wasFractional,
+    wasNonNumeric: false
   };
 }
 
@@ -444,12 +510,13 @@ function cleanDataset(rawText) {
       columnTypes: [],
       changedCells: 0,
       removedEmptyRows: 0,
+      changesLog: [],
       warnings: [],
       tableType: t("unrecognized")
     };
   }
 
-  const headers = parsed[0].map((h) => fixMojibake(h).trim());
+  const headers = parsed[0].map((h) => fixMojibake(stripBom(h)).trim());
   const dataRows = parsed.slice(1);
   const tableType = detectTableType(headers);
   const autoDetect = els.ruleAutoDetectType.checked;
@@ -463,19 +530,24 @@ function cleanDataset(rawText) {
   let changedCells = 0;
   let removedEmptyRows = 0;
   const cleanedRows = [];
+  const changesLog = [];
   const warnings = [];
   const seenCodes = new Map();
 
-  dataRows.forEach((row, idx) => {
+  dataRows.forEach((rawRow, idx) => {
     const humanRowNum = idx + 2;
-    const isEmpty = row.every((cell) => cell.trim() === "");
+    const isEmpty = rawRow.every((cell) => cell.trim() === "");
     if (els.ruleRemoveEmptyRows.checked && isEmpty) {
       removedEmptyRows++;
       return;
     }
 
-    const rowMismatch = checkErrors && row.length !== headers.length;
-    if (rowMismatch) {
+    const row = splitRowByMixedSemicolon(rawRow, delimiter);
+    const hasExtraCols = row.length > headers.length;
+    const hasMissingCols = row.length < headers.length;
+    const rowMismatch = hasExtraCols || hasMissingCols;
+
+    if (checkErrors && rowMismatch) {
       warnings.push(
         t("warnColumnMismatch", {
           row: humanRowNum,
@@ -485,15 +557,16 @@ function cleanDataset(rawText) {
       );
     }
 
-    const maxCols = Math.max(headers.length, row.length);
+    const effectiveRow = hasExtraCols ? row.slice(0, headers.length) : row;
     const rowItems = [];
 
-    for (let colIdx = 0; colIdx < maxCols; colIdx++) {
+    for (let colIdx = 0; colIdx < headers.length; colIdx++) {
       const header = headers[colIdx] || `Col ${colIdx + 1}`;
-      const original = row[colIdx] ?? "";
+      const original = effectiveRow[colIdx] ?? "";
       let nextVal = original;
       const colType = columnTypes[colIdx] || "unknown";
       let cellWarning = "";
+      let reasonKey = "reasonCleanup";
 
       if (els.ruleFixMojibake.checked) {
         nextVal = fixMojibake(nextVal);
@@ -503,76 +576,160 @@ function cleanDataset(rawText) {
         nextVal = nextVal.replace(/\s+/g, " ").trim();
       }
 
-      if (els.ruleNormalizePrices.checked && (!autoDetect || colType === "price") && colType === "price") {
-        nextVal = normalizePrice(nextVal);
-      }
+      const isInvalidSku =
+        colType === "sku" &&
+        nextVal !== "" &&
+        (!/^[A-Za-z0-9_.-]{2,40}$/.test(nextVal) || /[^\x20-\x7E]/.test(nextVal));
 
-      if (els.ruleNormalizeStock.checked && (!autoDetect || colType === "stock") && colType === "stock") {
-        const stockRes = normalizeStock(nextVal);
-        nextVal = stockRes.value;
-        if (checkErrors && stockRes.wasNegative) {
-          cellWarning = t("warnNegativeStock", { row: humanRowNum, col: header });
+      if (isInvalidSku) {
+        const placeholder = t("invalidSkuPlaceholder");
+        if (checkErrors) {
+          cellWarning = t("warnInvalidSku", {
+            row: humanRowNum,
+            col: header,
+            from: nextVal,
+            to: placeholder
+          });
           warnings.push(cellWarning);
         }
-      }
-
-      if (els.ruleNormalizeCodes.checked && (!autoDetect || colType === "sku" || colType === "ean")) {
-        if (colType === "sku") {
-          nextVal = nextVal.replace(/\s+/g, "").toUpperCase();
-        } else if (colType === "ean") {
-          nextVal = nextVal.replace(/\s+/g, "");
+        nextVal = placeholder;
+        reasonKey = "reasonSku";
+      } else {
+        if (els.ruleNormalizePrices.checked && (!autoDetect || colType === "price") && colType === "price") {
+          const beforePrice = nextVal;
+          nextVal = normalizePrice(nextVal);
+          if (nextVal !== beforePrice) {
+            reasonKey = "reasonPrice";
+            if (checkErrors && nextVal !== "") {
+              const pWarn = t("warnPriceChanged", {
+                row: humanRowNum,
+                col: header,
+                from: beforePrice,
+                to: nextVal
+              });
+              if (!warnings.includes(pWarn)) warnings.push(pWarn);
+            }
+          }
         }
-      }
 
-      if (els.ruleNormalizeEmails.checked && (!autoDetect || colType === "email") && colType === "email") {
-        nextVal = nextVal.replace(/\s+/g, "").toLowerCase();
-      }
-
-      const canApplyTitleCase = !autoDetect
-        ? colType === "text"
-        : colType === "text" && !/sku|ean|kod|kód/i.test(header);
-      if (els.ruleFixCaseTitle.checked && canApplyTitleCase && nextVal) {
-        nextVal = sentenceCase(nextVal);
-      }
-
-      if (checkErrors) {
-        if ((colType === "sku" || colType === "ean") && nextVal) {
-          const key = `${colIdx}:${nextVal.toLowerCase()}`;
-          if (seenCodes.has(key)) {
-            cellWarning = t("warnDuplicateCode", {
+        if (els.ruleNormalizeStock.checked && (!autoDetect || colType === "stock") && colType === "stock") {
+          const beforeStock = nextVal;
+          const stockRes = normalizeStock(nextVal);
+          nextVal = stockRes.value;
+          if (nextVal !== beforeStock) reasonKey = "reasonStock";
+          if (checkErrors && stockRes.wasNegative) {
+            cellWarning = t("warnNegativeStock", {
+              row: humanRowNum,
+              col: header,
+              from: beforeStock,
+              to: nextVal
+            });
+            warnings.push(cellWarning);
+          } else if (checkErrors && stockRes.wasFractional) {
+            cellWarning = t("warnStockRounded", {
+              row: humanRowNum,
+              col: header,
+              from: beforeStock,
+              to: nextVal
+            });
+            warnings.push(cellWarning);
+          } else if (checkErrors && stockRes.wasNonNumeric) {
+            const nnWarn = t("warnNonNumericStock", {
               row: humanRowNum,
               col: header,
               val: nextVal
             });
-            warnings.push(cellWarning);
-          } else {
-            seenCodes.set(key, humanRowNum);
+            cellWarning = cellWarning ? `${cellWarning} | ${nnWarn}` : nnWarn;
+            if (!warnings.includes(nnWarn)) warnings.push(nnWarn);
           }
         }
 
-        if (colType === "price") {
-          const numPrice = Number(nextVal);
-          if (nextVal === "" || Number.isNaN(numPrice) || numPrice <= 0) {
-            cellWarning = t("warnZeroPrice", { row: humanRowNum, col: header });
-            warnings.push(cellWarning);
+        if (els.ruleNormalizeCodes.checked && (!autoDetect || colType === "sku" || colType === "ean")) {
+          const beforeCode = nextVal;
+          if (colType === "sku") {
+            nextVal = nextVal.replace(/\s+/g, "").toUpperCase();
+            if (nextVal !== beforeCode) reasonKey = "reasonSku";
+          } else if (colType === "ean") {
+            nextVal = nextVal.replace(/\s+/g, "");
+            if (nextVal !== beforeCode) reasonKey = "reasonEan";
           }
         }
 
-        if (rowMismatch && colIdx >= headers.length && nextVal) {
-          cellWarning = t("warnColumnMismatch", {
-            row: humanRowNum,
-            actual: row.length,
-            expected: headers.length
-          });
+        if (els.ruleNormalizeEmails.checked && (!autoDetect || colType === "email") && colType === "email") {
+          const beforeEmail = nextVal;
+          nextVal = nextVal.replace(/\s+/g, "").toLowerCase();
+          if (nextVal !== beforeEmail) reasonKey = "reasonEmail";
+        }
+
+        const canApplyTitleCase = !autoDetect
+          ? colType === "text"
+          : colType === "text" && !/sku|ean|kod|kód/i.test(header);
+        if (els.ruleFixCaseTitle.checked && canApplyTitleCase && nextVal) {
+          const beforeCase = nextVal;
+          nextVal = sentenceCase(nextVal);
+          if (nextVal !== beforeCase && reasonKey === "reasonCleanup") {
+            reasonKey = "reasonTextCase";
+          }
+        }
+
+        if (checkErrors) {
+          if ((colType === "sku" || colType === "ean") && nextVal) {
+            const key = `${colIdx}:${nextVal.toLowerCase()}`;
+            if (seenCodes.has(key)) {
+              const dWarn = t("warnDuplicateCode", {
+                row: humanRowNum,
+                col: header,
+                val: nextVal
+              });
+              cellWarning = cellWarning ? `${cellWarning} | ${dWarn}` : dWarn;
+              warnings.push(dWarn);
+            } else {
+              seenCodes.set(key, humanRowNum);
+            }
+          }
+
+          if (colType === "price") {
+            const numPrice = Number(nextVal);
+            if (nextVal === "" || Number.isNaN(numPrice) || numPrice <= 0) {
+              const zWarn = t("warnZeroPrice", {
+                row: humanRowNum,
+                col: header,
+                val: nextVal || "(prázdné)"
+              });
+              cellWarning = cellWarning ? `${cellWarning} | ${zWarn}` : zWarn;
+              warnings.push(zWarn);
+            }
+          }
+
+          if (rowMismatch && colIdx === headers.length - 1 && hasExtraCols) {
+            const cWarn = t("warnColumnMismatch", {
+              row: humanRowNum,
+              actual: row.length,
+              expected: headers.length
+            });
+            cellWarning = cellWarning ? `${cellWarning} | ${cWarn}` : cWarn;
+          }
         }
       }
 
       const changed = nextVal !== original;
-      if (changed) changedCells++;
+      let changeNote = "";
+      if (changed) {
+        changedCells++;
+        changeNote = t("changeItemFormat", {
+          row: humanRowNum,
+          col: header,
+          reason: t(reasonKey),
+          from: original,
+          to: nextVal
+        });
+        changesLog.push(changeNote);
+      }
 
       rowItems.push({
         value: nextVal,
         changed,
+        changeNote,
         warning: cellWarning
       });
     }
@@ -580,26 +737,13 @@ function cleanDataset(rawText) {
     cleanedRows.push(rowItems);
   });
 
-  const extraCount = cleanedRows.some((r) => r.length > headers.length)
-    ? Math.max(...cleanedRows.map((r) => r.length)) - headers.length
-    : 0;
-
-  const finalHeaders =
-    extraCount > 0
-      ? [...headers, ...Array.from({ length: extraCount }, (_, i) => `Extra_${i + 1}`)]
-      : headers;
-
-  const finalColumnTypes =
-    extraCount > 0
-      ? [...columnTypes, ...Array.from({ length: extraCount }, () => "unknown")]
-      : columnTypes;
-
   return {
-    headers: finalHeaders,
+    headers,
     rows: cleanedRows,
-    columnTypes: finalColumnTypes,
+    columnTypes,
     changedCells,
     removedEmptyRows,
+    changesLog,
     warnings,
     tableType
   };
@@ -641,12 +785,26 @@ function renderPreview(headers, rows) {
               : cell.changed
               ? "cell-changed"
               : "";
-            const titleAttr = cell.warning ? ` title="${escapeHtml(cell.warning)}"` : "";
+            const notes = [cell.warning, cell.changeNote].filter(Boolean).join(" | ");
+            const titleAttr = notes ? ` title="${escapeHtml(notes)}"` : "";
             return `<td class="${cls}"${titleAttr}>${escapeHtml(cell.value)}</td>`;
           })
           .join("")}</tr>`
     )
     .join("");
+}
+
+function renderChangesDetail(changesLog) {
+  if (!changesLog.length) {
+    els.changesDetailBox.classList.add("hidden");
+    els.changesDetailBox.innerHTML = "";
+    return;
+  }
+
+  els.changesDetailBox.classList.remove("hidden");
+  els.changesDetailBox.innerHTML =
+    `<strong>${escapeHtml(t("changesDetailTitle"))}</strong>` +
+    `<ul>${changesLog.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`;
 }
 
 function renderIssues(warnings) {
@@ -688,7 +846,7 @@ function escapeHtml(str) {
 function updateDetectedLabel() {
   const delimiter = detectDelimiter(els.rawInput.value);
   const parsed = parseCSV(els.rawInput.value, delimiter);
-  const headers = parsed[0]?.map((h) => fixMojibake(h).trim()).filter(Boolean) || [];
+  const headers = parsed[0]?.map((h) => fixMojibake(stripBom(h)).trim()).filter(Boolean) || [];
   els.detectedTypeLabel.textContent = headers.length ? detectTableType(headers) : t("unrecognized");
 }
 
@@ -702,6 +860,7 @@ function runCleaner() {
   if (!raw.trim()) {
     els.changeLog.textContent = t("pasteFirst");
     els.detectedTypeLabel.textContent = t("unrecognized");
+    renderChangesDetail([]);
     renderIssues([]);
     renderPreview([], []);
     renderColumnTags([], []);
@@ -722,6 +881,7 @@ function runCleaner() {
   els.statWarnings.textContent = String(result.warnings.length);
 
   renderPreview(result.headers, result.rows);
+  renderChangesDetail(result.changesLog);
   renderIssues(result.warnings);
   renderColumnTags(result.headers, result.columnTypes);
 
@@ -875,6 +1035,27 @@ els.rawInput.addEventListener("input", () => {
   updateDetectedLabel();
 });
 
+els.rawInput.addEventListener("paste", () => {
+  uploadedBaseFileName = "";
+  setTimeout(() => {
+    updateDetectedLabel();
+  }, 0);
+});
+
+document.addEventListener("paste", (e) => {
+  const activeTag = document.activeElement?.tagName?.toLowerCase();
+  if (activeTag === "input" || activeTag === "textarea" || activeTag === "select") {
+    return;
+  }
+  const pastedText = e.clipboardData?.getData("text/plain");
+  if (!pastedText) return;
+  e.preventDefault();
+  uploadedBaseFileName = "";
+  els.rawInput.value = pastedText;
+  els.rawInput.focus();
+  updateDetectedLabel();
+});
+
 els.rawInput.addEventListener("keydown", (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
     e.preventDefault();
@@ -917,6 +1098,7 @@ els.clearBtn.addEventListener("click", () => {
   els.statWarnings.textContent = "0";
   els.detectedTypeLabel.textContent = t("unrecognized");
   els.changeLog.textContent = t("clearedMsg");
+  renderChangesDetail([]);
   renderIssues([]);
   renderColumnTags([], []);
   setExportEnabled(false);

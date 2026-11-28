@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="cs" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Čistič produktových dat — CSV Formatter</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">CSV v1.4</span>
+        <div>
+          <h1 id="appTitle">Čistič produktových dat</h1>
+          <p class="subtitle" id="appSubtitle">Rozpoznání typu tabulky, kontrola chyb, šablony a export</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="loadSampleBtn" class="btn btn-secondary" type="button">Načíst ukázková data</button>
+        <button id="langToggleBtn" class="btn btn-ghost" type="button">EN</button>
+        <button id="themeToggleBtn" class="btn btn-ghost" type="button" aria-label="Přepnout motiv">
+          Světlý režim
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="panel input-panel">
+        <div class="panel-header">
+          <h2 id="inputHeading">1. Vstupní data a pravidla</h2>
+          <label class="file-upload-btn" for="csvFileInput">
+            <span id="uploadLabel">Nahrát .csv soubor</span>
+            <input id="csvFileInput" type="file" accept=".csv,.tsv,.txt,text/csv" hidden />
+          </label>
+        </div>
+
+        <textarea
+          id="rawInput"
+          class="data-textarea"
+          rows="7"
+          placeholder="Vlož sem CSV data, přetáhni sem .csv soubor nebo klikni na 'Načíst ukázková data'..."
+        ></textarea>
+
+        <div class="detected-banner" id="detectedBanner">
+          <span id="detectedPrefix">Rozpoznaný typ tabulky:</span>
+          <strong id="detectedTypeLabel">Zatím nerozpoznáno</strong>
+        </div>
+
+        <div class="presets-box">
+          <h3 id="presetsHeading">Vlastní šablony pravidel</h3>
+          <div class="preset-save-row">
+            <input
+              id="presetNameInput"
+              type="text"
+              class="text-input"
+              placeholder="Název šablony (např. Dodavatel ceník)..."
+            />
+            <button id="savePresetBtn" class="btn btn-secondary" type="button">Uložit šablonu</button>
+          </div>
+
+          <div class="preset-load-row">
+            <select id="presetSelect" class="select-input flex-grow">
+              <option value="">-- Vyber uloženou šablonu --</option>
+            </select>
+            <button id="deletePresetBtn" class="btn btn-ghost" type="button" disabled>Smazat</button>
+          </div>
+        </div>
+
+        <div class="rules-box">
+          <h3 id="rulesHeading">Pravidla čištění a kontroly chyb</h3>
+          <div class="rules-grid">
+            <label class="rule-item">
+              <input type="checkbox" id="ruleAutoDetectType" checked />
+              <span id="lblAutoDetect">Automaticky přizpůsobit pravidla podle typu tabulky a sloupců</span>
+            </label>
+
+            <label class="rule-item">
+              <input type="checkbox" id="ruleTrimSpaces" checked />
+              <span id="lblTrimSpaces">Odstranit přebytečné mezery (začátek, konec, vícenásobné mezery)</span>
+            </label>
+
+            <label class="rule-item">
+              <input type="checkbox" id="ruleFixMojibake" checked />
+              <span id="lblFixMojibake">Opravit rozbitou diakritiku (např. <code>Ã¡</code> → <code>á</code>, <code>Å¾</code> → <code>ž</code>)</span>
+            </label>
+
+            <label class="rule-item">
+              <input type="checkbox" id="ruleNormalizePrices" checked />
+              <span id="lblNormalizePrices">Sjednotit ceny na jednotný číselný formát (např. <code>1299.00</code>)</span>
+            </label>
+
+            <label class="rule-item">
+              <input type="checkbox" id="ruleNormalizeStock" checked />
+              <span id="lblNormalizeStock">Sjednotit skladové kusy na celá čísla (záporné hodnoty na <code>0</code>)</span>
+            </label>
+
+            <label class="rule-item">
+              <input type="checkbox" id="ruleNormalizeCodes" checked />
+              <span id="lblNormalizeCodes">Sjednotit kódy SKU / EAN (bez vnitřních mezer, velká písmena u SKU)</span>
+            </label>
+
+            <label class="rule-item">
+              <input type="checkbox" id="ruleNormalizeEmails" checked />
+              <span id="lblNormalizeEmails">Sjednotit e-maily na malá písmena bez mezer</span>
+            </label>
+
+            <label class="rule-item">
+              <input type="checkbox" id="ruleCheckErrors" checked />
+              <span id="lblCheckErrors">Kontrolovat chyby (duplicitní SKU/EAN, nesedící sloupce, podezřelé hodnoty)</span>
+            </label>
+
+            <label class="rule-item">
+              <input type="checkbox" id="ruleRemoveEmptyRows" checked />
+              <span id="lblRemoveEmptyRows">Odstranit prázdné řádky</span>
+            </label>
+
+            <label class="rule-item">
+              <input type="checkbox" id="ruleFixCaseTitle" />
+              <span id="lblFixCaseTitle">Upravit texty na čitelný formát (první písmeno velké)</span>
+            </label>
+          </div>
+
+          <div class="options-row">
+            <label for="delimiterSelect" id="delimiterLabel">Oddělovač výstupu:</label>
+            <select id="delimiterSelect" class="select-input">
+              <option value="," selected>Čárka (,)</option>
+              <option value=";">Středník (;)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="panel-footer">
+          <button id="cleanBtn" class="btn btn-primary" type="button">Vyčistit a zkontrolovat</button>
+          <button id="clearBtn" class="btn btn-ghost" type="button">Vymazat</button>
+        </div>
+      </section>
+
+      <section class="panel output-panel">
+        <div class="panel-header">
+          <h2 id="outputHeading">2. Náhled opravených dat, chyb a export</h2>
+          <div class="export-actions">
+            <button id="copyCsvBtn" class="btn btn-ghost" type="button" disabled>
+              Kopírovat CSV
+            </button>
+            <button id="downloadBtn" class="btn btn-secondary" type="button" disabled>
+              Stáhnout vyčištěné CSV
+            </button>
+          </div>
+        </div>
+
+        <div id="statsBar" class="stats-bar">
+          <div class="stat-card">
+            <span class="stat-label" id="statRowsLabel">Řádků celkem</span>
+            <strong id="statRows" class="stat-value">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label" id="statCellsLabel">Upravených buněk</span>
+            <strong id="statCells" class="stat-value">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label" id="statWarningsLabel">Nalezených chyb / varování</span>
+            <strong id="statWarnings" class="stat-value">0</strong>
+          </div>
+        </div>
+
+        <div id="changeLog" class="changelog">
+          Zatím nebyla provedena žádná úprava. Vlož data a klikni na <strong>Vyčistit a zkontrolovat</strong>.
+        </div>
+
+        <div id="issuesBox" class="issues-box hidden"></div>
+
+        <div class="table-wrapper">
+          <table id="previewTable" class="data-table">
+            <thead>
+              <tr>
+                <th id="emptyPreviewHeader">Náhled se zobrazí po vyčištění dat</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="output-footer" id="outputFooter">
+          <div class="legend-group">
+            <span class="legend-item">
+              <span class="legend-dot legend-changed"></span>
+              <span id="legendChangedText">Upravená buňka</span>
+            </span>
+            <span class="legend-item">
+              <span class="legend-dot legend-warning"></span>
+              <span id="legendWarningText">Chyba / varování</span>
+            </span>
+          </div>
+          <div class="column-tags" id="columnTags"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
